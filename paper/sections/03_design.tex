@@ -54,7 +54,9 @@ distributions and latency are fitted to the recorded census and the live run
 \texttt{applicable} flag (Table~\ref{tab:auditors}). Five reimplement published methods, and none
 is the original authors' code. FUSE is new. It converts each applicable auditor's calibrated
 p-value to an e-value, multiplies them, and flags when the product exceeds $1/\alpha$; by Ville's
-inequality this controls the Type-I error at any stopping time~\cite{vovk2021evalues,ville1939}.
+inequality this controls the Type-I error at any stopping time~\cite{vovk2021evalues,ville1939},
+provided the channels' e-values are independent. All channels read the same session, so this is
+an assumption we do not test.
 
 \begin{table}[t]
 \centering
@@ -77,12 +79,26 @@ FUSE & new & product of e-values, flag at $E > 1/\alpha$ \\
 \end{tabular}
 \end{table}
 
-\textbf{Sealed protocol.} A single session is an audit of 495 queries. Each threshold is the
-largest score observed over $N$ honest (A0) calibration sessions, which bounds the marginal
-false-positive rate by $1/(N+1)$, and a session is flagged only when its score strictly exceeds
-the threshold. With $\alpha = 0.01$ and $N = 300$, the probability that the realised
-false-positive rate exceeds $\alpha$ is at most $0.99^{300} = 4.9\%$. The thresholds and all
-decision rules are written to one file, hashed with SHA-256, committed and tagged before any
-evaluation runs, and every evaluation script refuses to run if the hash has changed. Our first seal
-(v1, $N = 100$) used a \texttt{>=} rule. We report its results as sealed and fix the rule in a
-second seal (v2) instead of editing v1.
+\textbf{Sealed protocol.} A single session is an audit of 495 queries. Calibration, holdout and
+evaluation sessions use disjoint seed blocks, and seeds scored in any earlier run are listed in the
+protocol and excluded. Each threshold is the largest score over $N$ honest (A0) calibration
+sessions, and a session is flagged only when its score strictly exceeds it. Four statements
+follow, each under its own assumption. (1)~\emph{Per session:} if honest scores are exchangeable
+and continuous, a fresh honest session is flagged with probability at most $1/(N+1)$.
+(2)~\emph{Calibration error:} the realised false-positive rate of the fixed threshold exceeds
+$\alpha$ only if all $N$ calibration scores fall below the honest $(1-\alpha)$ quantile, which
+happens with probability $(1-\alpha)^N$; for $\alpha = 0.01$ and $N = 300$ this is
+$0.99^{300} = 4.9\%$. (3)~\emph{Family-wise:} $k$ independent sessions with per-session rate $f$
+raise at least one false alarm with probability $1-(1-f)^k$, which Section~\ref{sec:economics}
+caps at 5\%. (4)~\emph{Sequential:} FUSE's anytime guarantee additionally needs independent
+channels, as noted above. Finite-sample uncertainty in measured rates is shown as Wilson
+intervals.
+
+The thresholds, seed blocks and all decision rules are written to one file, hashed with SHA-256,
+committed and tagged before any evaluation runs, and every evaluation script refuses to run if the
+hash has changed. The seal shows only that this configuration did not change after commitment. It
+does not by itself show that calibration and evaluation data were separate, for which the disjoint
+seed blocks and the public commit history are the evidence, or that design choices were made
+without knowledge of results. Our first seal (v1, $N = 100$) used a \texttt{>=} rule. We report
+its results as sealed and fix the rule in a second seal (v2) instead of editing v1; v2 was
+therefore designed after the v1 results were known.
