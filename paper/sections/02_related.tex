@@ -7,6 +7,8 @@ of 7.3\%, or 10.6\% at the reduced 8-cell operating point we use. KBF~\cite{fang
 numeric facts near a model's knowledge boundary, where models of different sizes in one family
 disagree, and reports 95\% detection at a 15\% substitution rate with no false positives on 16
 same-model controls.
+Model Equality Testing~\cite{gao2025met} treats the question as a two-sample test, using
+maximum mean discrepancy over sampled outputs, and audits commercial endpoints serving Llama models.
 IRIS~\cite{iris2026} trains a random forest on 179 visible-string features and runs a budgeted
 sequential plan against OpenRouter models, including dilution. Operational detectors use
 metadata: GateScope~\cite{lin2026gatescope} audits ten commercial gateways on content, 25-turn
@@ -24,10 +26,12 @@ sensitivity fell to 0.50, and rate limits and missing fields left only 6 of 12 p
 adopt its practice of sealing thresholds before evaluation and apply it to six methods instead of
 one.
 
-\textbf{The gap.} So far every detector has been evaluated against gateways that behave the same
-whatever the request looks like. Cai et al.~\cite{cai2025}, RUT and IRIS consider a gateway that recognises audit
-traffic, but only against their own probes, and no two of them were run on the same data. IRIS is the closest to our setting.
-We add an adaptive adversary, a common replayed corpus where all auditors can see
-byte-identical responses and a benign routing control. Commercial routers in practice split
+\textbf{Position.} Cai et al.~\cite{cai2025} already evaluate several auditing techniques under
+randomised substitution and adaptive adversaries, and conclude that software-only verification is
+limited. RUT and IRIS also consider a gateway that recognises audit traffic, each against its own
+probes, and no two of these studies used the same data. IRIS is the closest to our setting. Our
+contribution is therefore a standardised benchmark rather than the discovery of these limits: one
+adaptive gateway run against six auditors, a common replayed corpus in which all auditors see
+byte-identical responses, thresholds sealed before evaluation, and a benign routing control. Commercial routers in practice split
 traffic across providers by default~\cite{openrouter_exacto}, so a detector that flags this
 kind of heterogeneity will flag them too.

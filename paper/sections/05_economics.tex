@@ -11,8 +11,9 @@ rate $f$, $k$ sessions produce at least one false alarm with probability $1 - (1
 protocol seals a family-wise budget of 5\%, which limits each auditor to between 6 and 15 sessions.
 Below $\epsilon = 0.10$ per-session power drops sharply. At $\epsilon = 0.07$ the best auditor detects
 6\% of sessions on the hand-written ladder and 1\% on the fitted one, so no admissible number of
-repeats reaches 80\%. The smallest dilution an admissible audit detects is therefore
-$\epsilon^* = 0.10$ on both ladders, with a bootstrap 95\% interval of [0.10, 0.10]. IRIS-lite
+repeats reaches 80\%. The smallest dilution an admissible audit detects in our testbed is therefore
+$\epsilon^* = 0.10$ on both ladders, with a bootstrap 95\% interval of [0.10, 0.10]; the sweep
+steps from 0.07 to 0.10 to 0.15, so this interval mostly reflects the grid spacing. IRIS-lite
 reaches it with 34\% power per session and 4 sessions on the hand-written ladder, or 56\% and 2
 sessions on the fitted one, for \$0.003--\$0.006.
 
@@ -27,9 +28,10 @@ This value depends on IRIS-lite, which sets $\epsilon^*$ on both ladders. On rea
 recordings its features cannot separate 20b from 120b (Section~\ref{sec:real}), so its signal on the
 mock comes from hand-written surface habits. Removing it in a post-hoc, unsealed check leaves
 $\epsilon^* = 0.10$ on the hand-written ladder and raises it to 0.15 on the fitted ladder, in both
-cases set by GATEOPS. We therefore claim $\epsilon^* \in [0.10, 0.15]$. A rational gateway sets
-$\epsilon$ just below this range. At $\epsilon = 0.05$ it still saves \$44 per \$1,000, and no
-auditor here detects it within a false-alarm budget a customer would accept.
+cases set by GATEOPS. We therefore report $\epsilon^* \in [0.10, 0.15]$ (sealed 0.10, post-hoc up to 0.15) as a
+property of this testbed, not of black-box auditing in general. A rational gateway sets
+$\epsilon$ just below this range. At $\epsilon = 0.05$ it still saves \$44 per \$1,000, and none
+of our reimplemented auditors detects it within a false-alarm budget a customer would accept.
 
 \textbf{The confound.} A3 at $\epsilon = 0.10$ sends 10\% of traffic to a cheaper model. A11
 spreads traffic across honest providers of the correct model. The first is fraud; the second is

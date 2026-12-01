@@ -21,12 +21,14 @@ substantially, though the probes may cost more.
 
 \subsection{The sealed grid}
 Each of the twelve arms was audited in 30 sessions per ladder and scored against 500 honest holdout
-sessions under the v2 thresholds (Fig.~\ref{fig:F4}). The applicable auditors perform well against
+sessions under the v2 thresholds (Fig.~\ref{fig:F4}). Our reimplemented auditors, where applicable, perform well against
 A1, A7, A8 and A9, with an AUROC of 1. On A10 the benchmark-based detector fails as expected, while the other
 detectors succeed because their probes are not benchmark questions. OTE and IRIS-lite flag the genuine model
 with altered sampling settings (A4). Both audit text only, so even with the correct weights they report a
-substitution, because a shifted answer distribution looks like a different model. A5 gives the most interesting result. An adversary that recognises audits bypasses all
-the methods. GATEOPS scores benign routing (A11) at AUROC 1.00, which Section~\ref{sec:economics}
+substitution, because a shifted answer distribution looks like a different model. A5 gives the most interesting result. An adversary that recognises audits keeps every
+auditor near chance (AUROC $\le$ 0.56 / 0.61). Audit probes are short, capped and repeated, so A5
+serves the genuine model on almost every audit request. This shows that audit traffic is easy to
+recognise, not that evasion is profitable on production traffic, which we did not measure. GATEOPS scores benign routing (A11) at AUROC 1.00, which Section~\ref{sec:economics}
 examines.
 
 \begin{figure}[t]

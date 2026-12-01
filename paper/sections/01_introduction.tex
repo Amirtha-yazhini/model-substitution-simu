@@ -8,7 +8,7 @@ billed traffic.
 
 So far attestation with trusted hardware~\cite{cai2025} is the only definite way to check
 this, and gateways do not offer it today. What a
-client can do is check the responses using black box auditors. They send probe requests and use the
+client can do is check the responses using black-box auditors. They send probe requests and use the
 response text, timing and other metadata to check whether the advertised model actually answered.
 
 These black-box auditors employ several statistical methods. From April 2025 onwards at least 7
@@ -16,15 +16,18 @@ such auditors have been proposed~\cite{cai2025,zhu2025rut,lin2026gatescope,fang2
 Each was tested on its own testbed against its own adversaries, with thresholds chosen on the
 same data the results are reported on. A frozen-threshold replication~\cite{holdout2026} shows
 how fragile this is in practice. A method with perfect accuracy during development fell to 50\%
-sensitivity on fresh model-pairs and half of those pairs could not be scored at all. The proposed
-auditing methods so far have never been compared on a common testbed against a common adversary,
-and the papers that consider a gateway which can detect auditing~\cite{cai2025,zhu2025rut,iris2026}
-test it only against their own probes.
+sensitivity on fresh model-pairs and half of those pairs could not be scored at all. Cai et
+al.~\cite{cai2025} already compare several auditing techniques under randomised substitution and
+adaptive adversaries, and find software-only verification unreliable. We do not claim that finding
+as new. What is missing is a common benchmark: the more recent auditors have not been run on one
+testbed against one adversary, with thresholds fixed before evaluation and legitimate routing as a
+control, and the papers that consider a gateway which can detect
+auditing~\cite{cai2025,zhu2025rut,iris2026} test it only against their own probes.
 
 \textbf{Threat model.} The user sends HTTPS requests to a gateway that seems to provide model $M$.
-Routing and response metadata is under complete control of the gateway. For each request four
+The gateway has complete control over routing and response metadata. For each request four
 things may happen: the gateway may forward it to $M$, to a cheaper substitute $M'$, to another
-provider of $M$ or to a cache. Apart from this, it may also rewrite the reported model name, the
+provider of $M$ or to a cache. It may also rewrite the reported model name, the
 \texttt{usage} token counts and \texttt{system\_fingerprint} and add
 delay. It can also classify requests by their shape. Like a real
 adversary, the gateway tries to save as much as possible while keeping the
@@ -34,20 +37,22 @@ The client can measure timing itself; the other signal is the content. To test f
 false positives, honest variation such as load balancing across legitimate providers of
 $M$ is allowed.
 
-\textbf{Contributions.}
+\textbf{Contributions.} We claim a standardised benchmark with sealed calibration and a
+legitimate-routing control; that black-box auditing has limits is already known~\cite{cai2025}.
 \begin{itemize}
 \item SHIM, a shared adversarial testbed: an OpenAI-compatible gateway with twelve
   adversary arms and a hidden ledger of the true answers. Arms such as probe-aware
   evasion and canary-awareness were studied before for single detectors~\cite{cai2025,iris2026};
   here every arm runs against every detector.
-\item A sealed comparison of six auditors. We reimplemented five published
-  auditing methods and added an e-value fusion, and hashed and tagged all thresholds before
-  evaluation. An auditor that cannot run on a specific arm reports as
+\item A sealed comparison of six auditors: our reimplementations of five published
+  methods, at reduced operating points, and a new e-value fusion, with all thresholds hashed and
+  tagged before evaluation. An auditor that cannot run on a specific arm reports as
   `uninformative'.
 \item A deployability check. None of the 11 endpoints returns the logprobs our version of
   the rank-based auditor needs. The most recent one-token fingerprint method
   runs on only 4 of them, because many real models spend tokens on hidden reasoning.
-\item Three negative results. Every auditor drops to chance against probe-aware
-  evasion. False-positive budgets set a dilution floor of $\epsilon^* = 0.10$. Timing-based auditors
-  cannot tell fraud from sanctioned routing.
+\item Three negative results, all properties of our testbed. Every reimplemented auditor
+  drops to near chance against probe-aware evasion. False-positive budgets set a dilution floor
+  $\epsilon^*$ between 0.10 and 0.15. Timing-based auditors cannot tell fraud from simulated
+  sanctioned routing.
 \end{itemize}
